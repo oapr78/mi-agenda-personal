@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📅 Mi Agenda Personal Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .current-date {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .week-navigation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+        }
+
+        .week-range {
+            font-weight: 600;
+            color: #1976d2;
+        }
+
+        .nav-btn {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #1565c0;
+            transform: translateY(-2px);
+        }
+
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .btn-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .agenda-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .day-column {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+
+        .day-header {
+            text-align: center;
+            padding: 15px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 12px 12px 0 0;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .monday { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .tuesday { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .wednesday { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; }
+        .thursday { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333; }
+        .friday { background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%); color: white; }
+        .saturday { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333; }
+        .sunday { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); color: white; }
+
+        .activity-card {
+            background: white;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #4facfe;
+            position: relative;
+        }
+
+        .activity-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: #e3f2fd;
+        }
+
+        .activity-time {
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        .activity-date {
+            font-size: 0.8em;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .activity-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-reminder { background: #d1ecf1; color: #0c5460; }
+
+        .activity-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-complete { background: #28a745; color: white; }
+        .btn-delete { background: #dc3545; color: white; }
+        .btn-reminder { background: #17a2b8; color: white; }
+        .btn-calendar { background: #6f42c1; color: white; }
+
+        .btn-small:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .progress-container {
+            padding: 20px;
+            background: #f8f9fa;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success { background: #28a745; }
+        .notification.error { background: #dc3545; }
+        .notification.warning { background: #ffc107; color: #333; }
+        .notification.info { background: #17a2b8; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .agenda-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+
+            .activity-actions {
+                flex-direction: column;
+            }
+
+            .week-navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Mi Agenda Personal</h1>
+            <div class="current-date" id="currentDate"></div>
+        </div>
+
+        <div class="week-navigation">
+            <button class="nav-btn" onclick="changeWeek(-1)">← Semana Anterior</button>
+            <div class="week-range" id="weekRange"></div>
+            <button class="nav-btn" onclick="changeWeek(1)">Semana Siguiente →</button>
+            <button class="nav-btn" onclick="goToCurrentWeek()">Hoy</button>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="openModal('add')">
+                <span>➕</span> Agregar Actividad
+            </button>
+            <button class="btn btn-success" onclick="markRandomCompleted()">
+                <span>✅</span> Marcar Completada
+            </button>
+            <button class="btn btn-info" onclick="setReminderForToday()">
+                <span>⏰</span> Recordatorios Hoy
+            </button>
+            <button class="btn btn-warning" onclick="exportAllToCalendar()">
+                <span>📅</span> Exportar Todo
+            </button>
+            <button class="btn btn-danger" onclick="clearCompleted()">
+                <span>🗑️</span> Limpiar Completadas
+            </button>
+        </div>
+
+        <div class="agenda-grid" id="agendaGrid">
+            <!-- Las actividades se cargarán aquí -->
+        </div>
+
+        <div class="progress-container">
+            <h3>Progreso Semanal</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div id="progressText">0% Completado</div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar actividad -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add')">×</span>
+            <h2>➕ Agregar Nueva Actividad</h2>
+            
+            <div class="form-group">
+                <label>Nombre de la actividad:</label>
+                <input type="text" id="activityName" placeholder="Ej: Reunión importante">
+            </div>
+
+            <div class="form-group">
+                <label>Fecha:</label>
+                <input type="date" id="activityDate" value="">
+            </div>
+
+            <div class="form-group">
+                <label>Hora:</label>
+                <input type="time" id="activityTime" value="09:00">
+            </div>
+
+            <div class="form-group">
+                <label>Duración (minutos):</label>
+                <input type="number" id="activityDuration" value="60" min="5" max="480">
+            </div>
+
+            <div class="form-group">
+                <label>Descripción (opcional):</label>
+                <textarea id="activityDescription" placeholder="Detalles de la actividad..." rows="3"></textarea>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="activityReminder">
+                <label for="activityReminder">⏰ Activar recordatorio (10 minutos antes)</label>
+            </div>
+
+            <button class="btn btn-primary" onclick="addActivity()" style="width: 100%; margin-top: 20px;">
+                Agregar Actividad
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal para confirmar eliminación -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('delete')">×</span>
+            <div class="delete-confirm">
+                <h2>🗑️ ¿Eliminar Actividad?</h2>
+                <p>¿Estás seguro de que quieres eliminar esta actividad?</p>
+                <p><strong id="deleteActivityName"></strong></p>
+                
+                <div class="delete-buttons">
+                    <button class="btn btn-danger" onclick="confirmDelete()">
+                        Sí, Eliminar
+                    </button>
+                    <button class="btn btn-primary" onclick="closeModal('delete')">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let actividades = JSON.parse(localStorage.getItem('agenda_actividades')) || [];
+        let actividadAEliminar = null;
+        let currentWeekOffset = 0;
+        let reminderTimeouts = [];
+
+        const icons = {
+            'estudiar': '📚', 'study': '📚', 'aprender': '📚',
+            'hacer': '🏠', 'clean': '🏠', 'limpiar': '🏠',
+            'comida': '👨‍🍳', 'cocinar': '👨‍🍳', 'food': '👨‍🍳',
+            'mercado': '🛒', 'market': '🛒', 'compras': '🛒',
+            'hijo': '👦', 'child': '👦', 'school': '👦',
+            'reunión': '💼', 'meeting': '💼', 'trabajo': '💼',
+            'ejercicio': '💪', 'gym': '💪', 'deporte': '💪',
+            'descansar': '😴', 'sleep': '😴', 'dormir': '😴',
+            'leer': '📖', 'read': '📖', 'libro': '📖',
+            'doctor': '🏥', 'medical': '🏥', 'salud': '🏥'
+        };
+
+        // Inicializar la agenda
+        function initAgenda() {
+            updateDate();
+            calculateWeekDates();
+            renderAgenda();
+            updateProgress();
+            setupReminders();
+            
+            if (actividades.length === 0) {
+                loadSampleActivities();
+            }
+        }
+
+        // Calcular fechas de la semana
+        function calculateWeekDates() {
+            const today = new Date();
+            const currentDate = new Date(today);
+            currentDate.setDate(today.getDate() + (currentWeekOffset * 7));
+            
+            const weekStart = new Date(currentDate);
+            weekStart.setDate(currentDate.getDate() - currentDate.getDay() + (currentDate.getDay() === 0 ? -6 : 1));
+            
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6);
+            
+            window.currentWeekStart = weekStart;
+            window.currentWeekEnd = weekEnd;
+            
+            document.getElementById('weekRange').textContent = 
+                `Semana: ${formatDate(weekStart)} - ${formatDate(weekEnd)}`;
+        }
+
+        // Formatear fecha
+        function formatDate(date) {
+            return date.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        // Cambiar semana
+        function changeWeek(offset) {
+            currentWeekOffset += offset;
+            calculateWeekDates();
+            renderAgenda();
+        }
+
+        // Ir a la semana actual
+        function goToCurrentWeek() {
+            currentWeekOffset = 0;
+            calculateWeekDates();
+            renderAgenda();
+        }
+
+        // Cargar actividades de ejemplo
+        function loadSampleActivities() {
+            const today = new Date();
+            const sampleActivities = [
+                {
+                    id: 1,
+                    nombre: "Estudiar Elevate",
+                    fecha: today.toISOString().split('T')[0],
+                    hora: "07:00",
+                    duracion: 60,
+                    completada: false,
+                    icon: "📚",
+                    descripcion: "Curso de desarrollo personal",
+                    recordatorio: true
+                },
+                {
+                    id: 2,
+                    nombre: "Ir al supermercado",
+                    fecha: new Date(today.getTime() + 86400000).toISOString().split('T')[0],
+                    hora: "14:00",
+                    duracion: 90,
+                    completada: false,
+                    icon: "🛒",
+                    descripcion: "Compras semanales",
+                    recordatorio: true
+                }
+            ];
+            
+            actividades = sampleActivities;
+            saveToLocalStorage();
+            renderAgenda();
+        }
+
+        // Actualizar fecha actual
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('es-ES', options);
+            
+            // Establecer fecha actual por defecto
+            document.getElementById('activityDate').value = now.toISOString().split('T')[0];
+        }
+
+        // Renderizar la agenda
+        function renderAgenda() {
+            const agendaGrid = document.getElementById('agendaGrid');
+            agendaGrid.innerHTML = '';
+
+            const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+            const dayClasses = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+            // Crear columnas para cada día de la semana
+            for (let i = 0; i < 7; i++) {
+                const currentDate = new Date(window.currentWeekStart);
+                currentDate.setDate(window.currentWeekStart.getDate() + i);
+                
+                const dateString = currentDate.toISOString().split('T')[0];
+                const dayActivities = actividades.filter(act => act.fecha === dateString);
+                
+                const dayColumn = document.createElement('div');
+                dayColumn.className = 'day-column';
+                
+                const dayHeader = document.createElement('div');
+                dayHeader.className = `day-header ${dayClasses[i]}`;
+                dayHeader.innerHTML = `
+                    <div>${dias[i]}</div>
+                    <div style="font-size: 0.9em; opacity: 0.9;">${formatDate(currentDate)}</div>
+                `;
+                
+                dayColumn.appendChild(dayHeader);
+
+                if (dayActivities.length > 0) {
+                    dayActivities.sort((a, b) => a.hora.localeCompare(b.hora)).forEach(act => {
+                        dayColumn.appendChild(createActivityCard(act));
+                    });
+                } else {
+                    const emptyMessage = document.createElement('div');
+                    emptyMessage.className = 'activity-card';
+                    emptyMessage.innerHTML = `
+                        <div style="text-align: center; color: #666; padding: 20px;">
+                            <div style="font-size: 2em;">📭</div>
+                            <p>No hay actividades</p>
+                        </div>
+                    `;
+                    dayColumn.appendChild(emptyMessage);
+                }
+
+                agendaGrid.appendChild(dayColumn);
+            }
+        }
+
+        // Crear tarjeta de actividad
+        function createActivityCard(actividad) {
+            const card = document.createElement('div');
+            card.className = 'activity-card';
+            
+            const fecha = new Date(actividad.fecha);
+            const fechaFormateada = fecha.toLocaleDateString('es-ES', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short'
+            });
+
+            card.innerHTML = `
+                <div class="activity-header">
+                    <div class="activity-icon">
+                        ${actividad.icon || '📌'}
+                    </div>
+                    <div>
+                        <div class="activity-time">${actividad.hora} (${actividad.duracion}min)</div>
+                        <div class="activity-title">${actividad.nombre}</div>
+                        <div class="activity-date">${fechaFormateada}</div>
+                    </div>
+                </div>
+                
+                ${actividad.descripcion ? `
+                    <div style="font-size: 0.9em; color: #666; margin: 8px 0; padding: 8px; background: #f8f9fa; border-radius: 5px;">
+                        ${actividad.descripcion}
+                    </div>
+                ` : ''}
+                
+                <div class="activity-status ${actividad.completada ? 'status-completed' : 'status-pending'}">
+                    ${actividad.completada ? '✅ Completada' : '⏳ Pendiente'}
+                </div>
+                
+                ${actividad.recordatorio ? `
+                    <div class="activity-status status-reminder">
+                        ⏰ Recordatorio activado
+                    </div>
+                ` : ''}
+                
+                <div class="activity-actions">
+                    ${!actividad.completada ? `
+                        <button class="btn-small btn-complete" onclick="toggleActivity(${actividad.id})">
+                            ✅ Completar
+                        </button>
+                    ` : ''}
+                    
+                    <button class="btn-small btn-reminder" onclick="toggleReminder(${actividad.id})">
+                        ${actividad.recordatorio ? '🔕 Desactivar' : '⏰ Activar'} Recordatorio
+                    </button>
+                    
+                    <button class="btn-small btn-calendar" onclick="exportToCalendar(${actividad.id})">
+                        📅 Exportar
+                    </button>
+                    
+                    <button class="btn-small btn-delete" onclick="openDeleteModal(${actividad.id})">
+                        🗑️ Eliminar
+                    </button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Agregar nueva actividad
+        function addActivity() {
+            const name = document.getElementById('activityName').value;
+            const date = document.getElementById('activityDate').value;
+            const time = document.getElementById('activityTime').value;
+            const duration = document.getElementById('activityDuration').value;
+            const description = document.getElementById('activityDescription').value;
+            const reminder = document.getElementById('activityReminder').checked;
+
+            if (!name || !date || !time || !duration) {
+                showNotification('Por favor, completa todos los campos obligatorios', 'error');
+                return;
+            }
+
+            // Determinar icono basado en el nombre
+            let icon = '📌';
+            const nameLower = name.toLowerCase();
+            for (const [key, value] of Object.entries(icons)) {
+                if (nameLower.includes(key)) {
+                    icon = value;
+                    break;
+                }
+            }
+
+            const newActivity = {
+                id: Date.now(),
+                nombre: name,
+                fecha: date,
+                hora: time,
+                duracion: parseInt(duration),
+                descripcion: description,
+                recordatorio: reminder,
+                completada: false,
+                icon: icon
+            };
+
+            actividades.push(newActivity);
+            saveToLocalStorage();
+            renderAgenda();
+            updateProgress();
+            setupReminders();
+            closeModal('add');
+            
+            // Limpiar formulario
+            document.getElementById('activityName').value = '';
+            document.getElementById('activityDescription').value = '';
+            document.getElementById('activityReminder').checked = false;
+            
+            showNotification('✅ Actividad agregada correctamente', 'success');
+        }
+
+        // Configurar recordatorios
+        function setupReminders() {
+            // Limpiar timeouts anteriores
+            reminderTimeouts.forEach(timeout => clearTimeout(timeout));
+            reminderTimeouts = [];
+
+            const now = new Date();
+            const actividadesConRecordatorio = actividades.filter(act => 
+                act.recordatorio && !act.completada
+            );
+
+            actividadesConRecordatorio.forEach(actividad => {
+                const [hours, minutes] = actividad.hora.split(':').map(Number);
+                const activityDate = new Date(actividad.fecha);
+                activityDate.setHours(hours, minutes, 0, 0);
+
+                // Recordatorio 10 minutos antes
+                const reminderTime = new Date(activityDate.getTime() - 10 * 60000);
+
+                if (reminderTime > now) {
+                    const timeout = reminderTime.getTime() - now.getTime();
+                    const timeoutId = setTimeout(() => {
+                        showReminderNotification(actividad);
+                    }, timeout);
+
+                    reminderTimeouts.push(timeoutId);
+                }
+            });
+        }
+
+        // Mostrar notificación de recordatorio
+        function showReminderNotification(actividad) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('⏰ Recordatorio de Actividad', {
+                    body: `¡${actividad.nombre} en 10 minutos! (${actividad.hora})`,
+                    tag: 'agenda-reminder'
+                });
+            }
+
+            showNotification(`⏰ Recordatorio: ${actividad.nombre} a las ${actividad.hora}`, 'info');
+        }
+
+        // Solicitar permisos de notificación
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission();
+            }
+        }
+
+        // Alternar recordatorio
+        function toggleReminder(id) {
+            actividades = actividades.map(act => 
+                act.id === id ? { ...act, recordatorio: !act.recordatorio } : act
+            );
+            saveToLocalStorage();
+            renderAgenda();
+            setupReminders();
+            
+            const actividad = actividades.find(act => act.id === id);
+            showNotification(
+                actividad.recordatorio ? 
+                '⏰ Recordatorio activado' : 
+                '🔕 Recordatorio desactivado',
+                'info'
+            );
+        }
+
+        // Establecer recordatorios para hoy
+        function setReminderForToday() {
+            const today = new Date().toISOString().split('T')[0];
+            const actividadesHoy = actividades.filter(act => 
+                act.fecha === today && !act.completada
+            );
+
+            if (actividadesHoy.length === 0) {
+                showNotification('No hay actividades para hoy', 'warning');
+                return;
+            }
+
+            actividades = actividades.map(act => ({
+                ...act,
+                recordatorio: act.fecha === today ? true : act.recordatorio
+            }));
+
+            saveToLocalStorage();
+            renderAgenda();
+            setupReminders();
+            showNotification(`⏰ Recordatorios activados para ${actividadesHoy.length} actividad(es) de hoy`, 'success');
+        }
+
+        // Exportar a Google Calendar
+        function exportToCalendar(id) {
+            const actividad = actividades.find(act => act.id === id);
+            if (!actividad) return;
+
+            const startDate = new Date(`${actividad.fecha}T${actividad.hora}`);
+            const endDate = new Date(startDate.getTime() + actividad.duracion * 60000);
+
+            const startISO = startDate.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const endISO = endDate.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+            const googleUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+                `&text=${encodeURIComponent(actividad.nombre)}` +
+                `&dates=${startISO}/${endISO}` +
+                `&details=${encodeURIComponent(actividad.descripcion || 'Actividad agendada')}` +
+                `&location=Virtual` +
+                `&sprop=name:Agenda%20Visual`;
+
+            window.open(googleUrl, '_blank');
+            showNotification('📅 Abriendo Google Calendar...', 'success');
+        }
+
+        // Exportar todas las actividades
+        function exportAllToCalendar() {
+            const actividadesPendientes = actividades.filter(act => !act.completada);
+            
+            if (actividadesPendientes.length === 0) {
+                showNotification('No hay actividades para exportar', 'warning');
+                return;
+            }
+
+            // Abrir cada actividad en una nueva pestaña
+            actividadesPendientes.forEach((act, index) => {
+                setTimeout(() => {
+                    exportToCalendar(act.id);
+                }, index * 1000);
+            });
+
+            showNotification(`📅 Exportando ${actividadesPendientes.length} actividades...`, 'info');
+        }
+
+        // Alternar estado de actividad
+        function toggleActivity(id) {
+            actividades = actividades.map(act => 
+                act.id === id ? { ...act, completada: !act.completada } : act
+            );
+            saveToLocalStorage();
+            renderAgenda();
+            updateProgress();
+            setupReminders();
+            
+            const actividad = actividades.find(act => act.id === id);
+            if (actividad.completada) {
+                showNotification('✅ Actividad marcada como completada', 'success');
+            }
+        }
+
+        // Abrir modal de eliminación
+        function openDeleteModal(id) {
+            const actividad = actividades.find(act => act.id === id);
+            if (actividad) {
+                actividadAEliminar = id;
+                document.getElementById('deleteActivityName').textContent = 
+                    `${actividad.nombre} (${formatDate(new Date(actividad.fecha))} ${actividad.hora})`;
+                openModal('delete');
+            }
+        }
+
+        // Confirmar eliminación
+        function confirmDelete() {
+            if (actividadAEliminar) {
+                actividades = actividades.filter(act => act.id !== actividadAEliminar);
+                saveToLocalStorage();
+                renderAgenda();
+                updateProgress();
+                setupReminders();
+                closeModal('delete');
+                actividadAEliminar = null;
+                
+                showNotification('✅ Actividad eliminada correctamente', 'success');
+            }
+        }
+
+        // Limpiar actividades completadas
+        function clearCompleted() {
+            const completedCount = actividades.filter(act => act.completada).length;
+            if (completedCount === 0) {
+                showNotification('No hay actividades completadas para eliminar', 'warning');
+                return;
+            }
+
+            if (confirm(`¿Estás seguro de que quieres eliminar ${completedCount} actividad(es) completada(s)?`)) {
+                actividades = actividades.filter(act => !act.completada);
+                saveToLocalStorage();
+                renderAgenda();
+                updateProgress();
+                setupReminders();
+                showNotification(`🗑️ ${completedCount} actividad(es) eliminada(s)`, 'success');
+            }
+        }
+
+        // Marcar una actividad aleatoria como completada
+        function markRandomCompleted() {
+            const pending = actividades.filter(act => !act.completada);
+            if (pending.length > 0) {
+                const randomIndex = Math.floor(Math.random() * pending.length);
+                toggleActivity(pending[randomIndex].id);
+            } else {
+                showNotification('¡Todas las actividades están completadas! 🎉', 'info');
+            }
+        }
+
+        // Actualizar progreso
+        function updateProgress() {
+            const total = actividades.length;
+            const completed = actividades.filter(act => act.completada).length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = 
+                `${percentage}% Completado (${completed}/${total} actividades)`;
+        }
+
+        // Funciones del modal
+        function openModal(type) {
+            document.getElementById(type + 'Modal').style.display = 'block';
+        }
+
+        function closeModal(type) {
+            document.getElementById(type + 'Modal').style.display = 'none';
+        }
+
+        // Guardar en localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('agenda_actividades', JSON.stringify(actividades));
+        }
+
+        // Mostrar notificación
+        function showNotification(mensaje, tipo = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${tipo}`;
+            notification.textContent = mensaje;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        }
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            initAgenda();
+            requestNotificationPermission();
+        });
+    </script>
+</body>
+</html>
